@@ -1,0 +1,35 @@
+<!--
+    HTML Discovery Page Policy
+    Fetches the backend .asmx HTML page and rewrites internal links
+    to point to the APIM gateway instead of the backend.
+    __GATEWAY_URL__ is replaced at deployment time by Bicep.
+-->
+<policies>
+    <inbound>
+        <base />
+        <set-backend-service base-url="https://www.w3schools.com/xml" />
+        <rewrite-uri template="/tempconvert.asmx" copy-unmatched-params="false" />
+        <set-method>GET</set-method>
+        <set-header name="Accept" exists-action="override">
+            <value>text/html</value>
+        </set-header>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+        <set-header name="Content-Type" exists-action="override">
+            <value>text/html; charset=utf-8</value>
+        </set-header>
+        <!-- Rewrite the WSDL link to use the APIM soapAction endpoint -->
+        <find-and-replace from="tempconvert.asmx?WSDL" to="__GATEWAY_URL__/?soapAction=wsdl" />
+        <!-- Rewrite operation links -->
+        <find-and-replace from="tempconvert.asmx?op=" to="__GATEWAY_URL__/?op=" />
+        <!-- Rewrite the disco link -->
+        <find-and-replace from="/xml/tempconvert.asmx?disco" to="__GATEWAY_URL__/?soapAction=html" />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

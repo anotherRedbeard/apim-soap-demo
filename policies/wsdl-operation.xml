@@ -1,0 +1,29 @@
+<!--
+    WSDL Discovery Policy
+    Fetches the backend WSDL and rewrites all service endpoint URLs
+    to point to the APIM gateway instead of the backend.
+    __GATEWAY_URL__ is replaced at deployment time by Bicep.
+-->
+<policies>
+    <inbound>
+        <base />
+        <set-backend-service base-url="https://www.w3schools.com/xml" />
+        <rewrite-uri template="/tempconvert.asmx?WSDL" copy-unmatched-params="false" />
+        <set-method>GET</set-method>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+        <set-header name="Content-Type" exists-action="override">
+            <value>text/xml; charset=utf-8</value>
+        </set-header>
+        <!-- Rewrite backend URLs to APIM gateway in soap:address elements -->
+        <find-and-replace from="http://www.w3schools.com/xml/tempconvert.asmx" to="__GATEWAY_URL__" />
+        <find-and-replace from="https://www.w3schools.com/xml/tempconvert.asmx" to="__GATEWAY_URL__" />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>
